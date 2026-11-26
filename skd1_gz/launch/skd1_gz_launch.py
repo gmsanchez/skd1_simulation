@@ -4,7 +4,7 @@ from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, SetEnvironmentVariable, AppendEnvironmentVariable, RegisterEventHandler, ExecuteProcess
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import Command, EnvironmentVariable, LaunchConfiguration, PathJoinSubstitution
-from launch_ros.substitutions import FindPackageShare
+from launch_ros.substitutions import FindPackageShare, FindPackagePrefix
 from launch.event_handlers import OnProcessExit
 
 from launch_ros.actions import Node
@@ -39,8 +39,14 @@ def generate_launch_description():
     y = LaunchConfiguration('y')
     z = LaunchConfiguration('z')
     yaw = LaunchConfiguration('yaw')
+
+    # Add to Gazebo Resource PATH the location for meshes from URDF
+    append_skd1_meshes_gz_resource_path = AppendEnvironmentVariable(
+        'GZ_SIM_RESOURCE_PATH',
+        PathJoinSubstitution([FindPackagePrefix("skd1_description"), "share"]),
+    )
     
-    gz_resource_path = AppendEnvironmentVariable(
+    append_sim_models_gz_resource_path = AppendEnvironmentVariable(
         'GZ_SIM_RESOURCE_PATH',
         PathJoinSubstitution([FindPackageShare("skd1_gz"), "models"]),
     )
@@ -169,7 +175,8 @@ def generate_launch_description():
     )   
  
     ld = LaunchDescription(ARGUMENTS)
-    ld.add_action(gz_resource_path)
+    ld.add_action(append_skd1_meshes_gz_resource_path)
+    ld.add_action(append_sim_models_gz_resource_path)
     ld.add_action(gz_sim)
     ld.add_action(gz_bridge)
     ld.add_action(robot_state_publisher)
